@@ -1,0 +1,42 @@
+name: Otomatisasi ETL Data Warehouse Cold Chain Logistics
+
+on:
+  schedule:
+    # Berjalan otomatis setiap hari pukul 00:00 UTC (07:00 WIB)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    # Eksekusi manual langsung dari tab GitHub Actions
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/**'
+      - 'etl_dw_coldchain.py'
+      - '.github/workflows/etl_automation.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  run-etl-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Jalankan Skrip ETL Data Warehouse
+        run: python etl_dw_coldchain.py
+
+      - name: Commit dan Push Hasil Data Warehouse ke Repositori
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add warehouse/
+          git diff --staged --quiet || git commit -m "chore(etl): perbarui data warehouse cold chain otomatis"
+          git push
